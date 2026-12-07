@@ -59,7 +59,7 @@ void ThroneInheritance::birth(string parentName, string childName) {
         throw invalid_argument("человек с таким именем уже существует: " + childName);
     }
     Person* parentPtr = parentIt->second.get();
-    unique_ptr<Person> child = make_unique<Heir>(std::move(childName), parentPtr);
+    unique_ptr<Person> child = make_unique<Successor>(std::move(childName), parentPtr);
     Person* childPtr = child.get();
     //добавляем в конец, чтобы сохранялось старшинство детей
     parentPtr->addChild(childPtr);

@@ -24,7 +24,7 @@ public:
     virtual string getInfo() const;
 };
 
-//король — с него начинается династия
+//король с него начинается династия
 class King : public Person {
 public:
     explicit King(string name);
@@ -32,11 +32,11 @@ public:
 };
 
 //наследник, дополнительно помним кто родитель
-class Heir : public Person {
+class Successor : public Person {
 private:
     Person* parent;
 public:
-    Heir(string name, Person* parent);
+    Successor(string name, Person* parent);
     Person* getParent() const;
     string getRole() const override;
 };

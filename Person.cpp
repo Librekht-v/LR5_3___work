@@ -25,10 +25,10 @@ King::King(string name) : Person(std::move(name)) {}
 string King::getRole() const {
     return "Король";
 }
-Heir::Heir(string name, Person* parent) : Person(std::move(name)), parent(parent) {}
-Person* Heir::getParent() const {
+Successor::Successor(string name, Person* parent) : Person(std::move(name)), parent(parent) {}
+Person* Successor::getParent() const {
     return parent;
 }
-string Heir::getRole() const {
+string Successor::getRole() const {
     return "Наследник";
 }
