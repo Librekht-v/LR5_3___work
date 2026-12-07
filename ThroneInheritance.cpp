@@ -2,7 +2,6 @@
 #include <iostream>
 #include <stdexcept>
 #include <utility>
-
 using namespace std;
 
 bool ThroneInheritance::isValidName(const string& name) {
@@ -16,7 +15,6 @@ bool ThroneInheritance::isValidName(const string& name) {
     }
     return true;
 }
-
 void ThroneInheritance::collectOrder(const Person* current, vector<string>& order) const {
     if (!current) {
         return;
@@ -24,12 +22,11 @@ void ThroneInheritance::collectOrder(const Person* current, vector<string>& orde
     if (current->isAlive()) {
         order.push_back(current->getName());
     }
-    // обходим детей в порядке старшинства (добавления)
+    //идем по детям в том порядке, как они рождались
     for (const Person* child : current->getChildren()) {
         collectOrder(child, order);
     }
 }
-
 void ThroneInheritance::printSubtree(const Person* current, int depth) const {
     if (!current) {
         return;
@@ -42,7 +39,6 @@ void ThroneInheritance::printSubtree(const Person* current, int depth) const {
         printSubtree(child, depth + 1);
     }
 }
-
 ThroneInheritance::ThroneInheritance(string kingName) : king(nullptr) {
     if (!isValidName(kingName)) {
         throw invalid_argument("некорректное имя короля: нужны 1..15 строчных латинских букв");
@@ -51,7 +47,6 @@ ThroneInheritance::ThroneInheritance(string kingName) : king(nullptr) {
     king = root.get();
     people[king->getName()] = std::move(root);
 }
-
 void ThroneInheritance::birth(string parentName, string childName) {
     if (!isValidName(childName)) {
         throw invalid_argument("некорректное имя ребенка: нужны 1..15 строчных латинских букв");
@@ -63,16 +58,13 @@ void ThroneInheritance::birth(string parentName, string childName) {
     if (people.find(childName) != people.end()) {
         throw invalid_argument("человек с таким именем уже существует: " + childName);
     }
-
     Person* parentPtr = parentIt->second.get();
     unique_ptr<Person> child = make_unique<Heir>(std::move(childName), parentPtr);
     Person* childPtr = child.get();
-
-    // порядок детей в списке родителя определяет старшинство
+    //добавляем в конец, чтобы сохранялось старшинство детей
     parentPtr->addChild(childPtr);
     people[childPtr->getName()] = std::move(child);
 }
-
 void ThroneInheritance::death(string name) {
     auto it = people.find(name);
     if (it == people.end()) {
@@ -80,13 +72,11 @@ void ThroneInheritance::death(string name) {
     }
     it->second->markDead();
 }
-
 vector<string> ThroneInheritance::getInheritanceOrder() const {
     vector<string> order;
     collectOrder(king, order);
     return order;
 }
-
 void ThroneInheritance::printTree() const {
     cout << "Дерево династии:\n";
     printSubtree(king, 0);

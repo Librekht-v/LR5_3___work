@@ -1,14 +1,12 @@
 #ifndef COMMAND_H
 #define COMMAND_H
-
 #include "ThroneInheritance.h"
 #include <memory>
 #include <string>
 #include <vector>
-
 using namespace std;
 
-// интерфейс команды в паттерне команда
+//общий интерфейс для паттерна команда
 class ICommand {
 public:
     virtual ~ICommand() = default;
@@ -16,37 +14,34 @@ public:
     virtual string getDescription() const = 0;
 };
 
-// команда регистрации рождения ребенка
+//команда добавления нового ребенка
 class BirthCommand : public ICommand {
 private:
     ThroneInheritance& kingdom;
     string parentName;
     string childName;
-
 public:
     BirthCommand(ThroneInheritance& kingdom, string parentName, string childName);
     void execute() override;
     string getDescription() const override;
 };
 
-// команда регистрации смерти члена семьи
+//команда отметки смерти
 class DeathCommand : public ICommand {
 private:
     ThroneInheritance& kingdom;
     string name;
-
 public:
     DeathCommand(ThroneInheritance& kingdom, string name);
     void execute() override;
     string getDescription() const override;
 };
 
-// команда получения текущего порядка наследования
+//команда запроса порядка наследования
 class GetOrderCommand : public ICommand {
 private:
     const ThroneInheritance& kingdom;
     vector<string> result;
-
 public:
     explicit GetOrderCommand(const ThroneInheritance& kingdom);
     void execute() override;
@@ -54,11 +49,10 @@ public:
     const vector<string>& getResult() const;
 };
 
-// инициатор команд, сохраняющий историю выполненных операций
+//запускает команды и запоминает историю
 class CommandInvoker {
 private:
     vector<unique_ptr<ICommand>> history;
-
 public:
     void executeCommand(unique_ptr<ICommand> command);
     void printHistory() const;

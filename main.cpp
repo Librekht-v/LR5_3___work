@@ -7,10 +7,9 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-
 using namespace std;
 
-// вывод списка порядка наследования в формате из методички
+//выводим список как в примере из методички
 void printOrder(const vector<string>& order) {
     cout << "[";
     for (size_t i = 0; i < order.size(); ++i) {
@@ -22,40 +21,35 @@ void printOrder(const vector<string>& order) {
     cout << "]\n";
 }
 
-// демонстрация примера из методички через паттерн команда
+//прогон примера из методички через команды
 void runManualDemo() {
     cout << "\n=== Пример из методички (вариант 13: Королевство) ===\n";
     ThroneInheritance t("king");
     CommandInvoker invoker;
-
     invoker.executeCommand(make_unique<BirthCommand>(t, "king", "andy"));
     invoker.executeCommand(make_unique<BirthCommand>(t, "king", "bob"));
     invoker.executeCommand(make_unique<BirthCommand>(t, "king", "catherine"));
     invoker.executeCommand(make_unique<BirthCommand>(t, "andy", "matthew"));
     invoker.executeCommand(make_unique<BirthCommand>(t, "bob", "alex"));
     invoker.executeCommand(make_unique<BirthCommand>(t, "bob", "asha"));
-
     auto orderBefore = make_unique<GetOrderCommand>(t);
     const GetOrderCommand* orderBeforePtr = orderBefore.get();
     invoker.executeCommand(std::move(orderBefore));
     cout << "Порядок наследования до смерти bob:\n";
     printOrder(orderBeforePtr->getResult());
-
     invoker.executeCommand(make_unique<DeathCommand>(t, "bob"));
-
     auto orderAfter = make_unique<GetOrderCommand>(t);
     const GetOrderCommand* orderAfterPtr = orderAfter.get();
     invoker.executeCommand(std::move(orderAfter));
     cout << "Порядок наследования после death(\"bob\"):\n";
     printOrder(orderAfterPtr->getResult());
-
     cout << "\n";
     t.printTree();
     cout << "\n";
     invoker.printHistory();
 }
 
-// вспомогательная функция проверки выброса исключения invalid_argument
+//проверяем что при плохих данных вылетает invalid_argument
 template <typename Func>
 void assertThrowsInvalidArg(Func fn) {
     bool thrown = false;
@@ -67,9 +61,9 @@ void assertThrowsInvalidArg(Func fn) {
     assert(thrown);
 }
 
-// встроенные модульные проверки алгоритма и ограничений
+//небольшие тесты на основные случаи и ошибки
 void runSelfTests() {
-    // тест 1: сценарий из методички
+    //проверка примера из методички
     {
         ThroneInheritance t("king");
         t.birth("king", "andy");
@@ -78,40 +72,33 @@ void runSelfTests() {
         t.birth("andy", "matthew");
         t.birth("bob", "alex");
         t.birth("bob", "asha");
-
         vector<string> expected1 = {"king", "andy", "matthew", "bob", "alex", "asha", "catherine"};
         assert(t.getInheritanceOrder() == expected1);
-
         t.death("bob");
         vector<string> expected2 = {"king", "andy", "matthew", "alex", "asha", "catherine"};
         assert(t.getInheritanceOrder() == expected2);
     }
-
-    // тест 2: смерть короля не нарушает порядок среди наследников
+    //если король умер, трон идет к потомкам
     {
         ThroneInheritance t("arthur");
         t.birth("arthur", "alice");
         t.birth("arthur", "bob");
         t.birth("alice", "jack");
         t.death("arthur");
-
         vector<string> expected = {"alice", "jack", "bob"};
         assert(t.getInheritanceOrder() == expected);
     }
-
-    // тест 3: мертвый промежуточный родитель все равно передает линию своим детям
+    //умерший родитель не мешает наследованию его детей
     {
         ThroneInheritance t("king");
         t.birth("king", "first");
         t.birth("king", "second");
         t.death("first");
         t.birth("first", "grandchild");
-
         vector<string> expected = {"king", "grandchild", "second"};
         assert(t.getInheritanceOrder() == expected);
     }
-
-    // тест 4: если все члены семьи умерли, порядок наследования пуст
+    //все умерли — список пустой
     {
         ThroneInheritance t("king");
         t.birth("king", "heir");
@@ -119,8 +106,7 @@ void runSelfTests() {
         t.death("heir");
         assert(t.getInheritanceOrder().empty());
     }
-
-    // тест 5: проверка ограничений входных данных
+    //проверка плохих имен и несуществующих людей
     assertThrowsInvalidArg([]() { ThroneInheritance(""); });
     assertThrowsInvalidArg([]() { ThroneInheritance("abcdefghijklmnop"); });
     assertThrowsInvalidArg([]() { ThroneInheritance("King1"); });
@@ -136,11 +122,10 @@ void runSelfTests() {
         ThroneInheritance t("king");
         t.death("unknown");
     });
-
     cout << "Все встроенные тесты пройдены успешно!\n";
 }
 
-// безопасное чтение целого пункта меню из стандартного ввода
+//аккуратно читаем пункт меню, чтобы при кривом вводе все не зависло
 bool readMenuChoice(int& choice) {
     if (!(cin >> choice)) {
         if (cin.eof()) {
@@ -154,11 +139,10 @@ bool readMenuChoice(int& choice) {
     return true;
 }
 
-// интерактивный консольный режим работы с королевством
+//режим, где можно самому потыкать команды с клавиатуры
 void runInteractiveMode() {
     string kingName;
     unique_ptr<ThroneInheritance> kingdom;
-
     while (!kingdom) {
         cout << "\nВведите имя короля (1..15 строчных латинских букв): ";
         if (!(cin >> kingName)) {
@@ -170,7 +154,6 @@ void runInteractiveMode() {
             cout << "Ошибка: " << e.what() << "\n";
         }
     }
-
     CommandInvoker invoker;
     while (true) {
         cout << "\n--- Управление королевством ---\n";
@@ -181,16 +164,13 @@ void runInteractiveMode() {
         cout << "5. Показать историю команд\n";
         cout << "0. Назад в главное меню\n";
         cout << "Выберите действие: ";
-
         int choice = -1;
         if (!readMenuChoice(choice)) {
             return;
         }
-
         if (choice == 0) {
             return;
         }
-
         try {
             if (choice == 1) {
                 string parentName;
@@ -244,7 +224,6 @@ int main(int argc, char* argv[]) {
             return 0;
         }
     }
-
     while (true) {
         cout << "\n=== Лабораторная работа №5 (Вариант 13: Королевство) ===\n";
         cout << "1. Запустить пример из методички\n";
@@ -252,12 +231,10 @@ int main(int argc, char* argv[]) {
         cout << "3. Запустить встроенные тесты\n";
         cout << "0. Выход\n";
         cout << "Выберите пункт: ";
-
         int choice = -1;
         if (!readMenuChoice(choice)) {
             break;
         }
-
         if (choice == 0) {
             break;
         } else if (choice == 1) {
@@ -270,6 +247,5 @@ int main(int argc, char* argv[]) {
             cout << "Неверный пункт меню, попробуйте снова.\n";
         }
     }
-
     return 0;
 }

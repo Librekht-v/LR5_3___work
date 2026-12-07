@@ -1,47 +1,40 @@
 #ifndef PERSON_H
 #define PERSON_H
-
 #include <string>
 #include <vector>
-
 using namespace std;
 
-// абстрактный базовый класс для члена королевской семьи
+//базовый класс для члена семьи
 class Person {
 protected:
     string name;
     bool alive;
     vector<Person*> children;
-
 public:
     explicit Person(string name);
     virtual ~Person() = default;
-
     const string& getName() const;
     bool isAlive() const;
     void markDead();
     void addChild(Person* child);
     const vector<Person*>& getChildren() const;
-
-    // чисто виртуальный метод получения роли в династии
+    //роль в семье (король или наследник)
     virtual string getRole() const = 0;
-
-    // виртуальный метод формирования информации о человеке
+    //строка с именем и статусом для вывода дерева
     virtual string getInfo() const;
 };
 
-// класс короля, основателя династии
+//король — с него начинается династия
 class King : public Person {
 public:
     explicit King(string name);
     string getRole() const override;
 };
 
-// класс наследника, хранящий указатель на родителя
+//наследник, дополнительно помним кто родитель
 class Heir : public Person {
 private:
     Person* parent;
-
 public:
     Heir(string name, Person* parent);
     Person* getParent() const;
