@@ -55,6 +55,9 @@ void ThroneInheritance::birth(string parentName, string childName) {
     if (parentIt == people.end()) {
         throw invalid_argument("родитель с таким именем не найден: " + parentName);
     }
+    if (!parentIt->second->isAlive()) {
+        throw invalid_argument("умерший человек не может завести ребенка: " + parentName);
+    }
     if (people.find(childName) != people.end()) {
         throw invalid_argument("человек с таким именем уже существует: " + childName);
     }
